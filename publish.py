@@ -29,7 +29,11 @@ from zoneinfo import ZoneInfo
 
 ROOT = Path(os.environ.get("AUTOPOST_ROOT", Path(__file__).resolve().parent))
 POSTS = ROOT / "posts"
-HOST = os.environ.get("IG_HOST", "https://graph.instagram.com")
+# "unified" is Meta's current login for new apps. "instagram" is the older one.
+LOGIN = os.environ.get("IG_LOGIN", "unified")
+USERNAME = os.environ.get("IG_USERNAME", "").lstrip("@").lower()
+HOST = os.environ.get("IG_HOST") or (
+    "https://graph.facebook.com" if LOGIN == "unified" else "https://graph.instagram.com")
 VERSION = os.environ.get("IG_VERSION", "v26.0")
 TOKEN = os.environ.get("IG_TOKEN", "").strip()
 TIMEZONE = ZoneInfo(os.environ.get("POST_TIMEZONE", "Asia/Kolkata"))
@@ -509,13 +513,25 @@ def cmd_validate():
 
 
 def account():
-    return api("GET", "me", fields="user_id,username,account_type,followers_count")
+    """Find the connected account. Stops if it is not the one named in IG_USERNAME."""
+    if LOGIN == "unified":
+        found = api("GET", "me/assigned_instagram_accounts", fields="id,username").get("data", [])
+        names = ", ".join("@" + item["username"] for item in found) or "none"
+        found = [item for item in found if USERNAME in ("", item["username"].lower())]
+        if len(found) != 1:
+            raise PostError(f"need exactly one account (IG_USERNAME={USERNAME or 'not set'}), token has: {names}")
+        me = api("GET", found[0]["id"], fields="username,followers_count")
+        return {**me, "user_id": found[0]["id"]}
+    me = api("GET", "me", fields="user_id,username,account_type,followers_count")
+    if USERNAME and me["username"].lower() != USERNAME:
+        raise PostError(f"the token belongs to @{me['username']}, not @{USERNAME}")
+    return me
 
 
 def cmd_check():
     me = account()
     followers = me.get("followers_count", 0)
-    print(f"Connected to @{me['username']} ({me.get('account_type')}), {followers} followers")
+    print(f"Connected to @{me['username']}, {followers} followers")
     print("Trial reels: " + ("follower count is enough" if followers >= 200 else "needs 200 followers"))
     return 0
 
@@ -581,6 +597,8 @@ def cmd_stats():
 
 
 def cmd_refresh():
+    if LOGIN == "unified":
+        raise PostError("refresh works only with IG_LOGIN=instagram. Generate a new token in the Meta app.")
     print(api("GET", "refresh_access_token", versioned=False,
               grant_type="ig_refresh_token")["access_token"], end="")
     return 0

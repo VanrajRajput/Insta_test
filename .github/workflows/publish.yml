@@ -18,6 +18,10 @@ concurrency:
   group: publish
   cancel-in-progress: false
 
+env:
+  IG_LOGIN: unified
+  IG_USERNAME: vanr.aj3389
+
 jobs:
   publish:
     runs-on: ubuntu-latest

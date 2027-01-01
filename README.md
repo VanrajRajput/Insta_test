@@ -10,13 +10,13 @@ Publishes reels, trial reels, images, carousels and stories to your own Instagra
 Switch to a professional account (Creator or Business) in Instagram settings. Trial reels also need a public account with at least 200 followers.
 
 ### 2. Get a token from Meta
-1. Go to developers.facebook.com, create an app of type **Business**, and add the **Instagram** product.
-2. Open **Instagram > API setup with Instagram login** in the left menu.
-3. Make sure the app has the permissions `instagram_business_basic` and `instagram_business_content_publish`. For comment replies and DMs, also add `instagram_business_manage_comments` and `instagram_business_manage_messages`. For `stats`, add `instagram_business_manage_insights`.
-4. Add your Instagram account, click **Generate token**, and log in.
-5. Copy the token. Treat it like a password: never put it in a file or a chat.
+1. At developers.facebook.com, create an app with the use case **Manage messaging & content on Instagram** and connect a business portfolio.
+2. Open **Use cases > Customize > API setup with Unified login**.
+3. Add your Instagram account as an **Instagram Tester** and accept the invite in Instagram: **Settings > Website permissions > Apps and websites > Tester invites**.
+4. Allow `instagram_basic` and `instagram_content_publish`. Add `instagram_manage_comments` and `instagram_manage_messages` for comment answers, and `instagram_manage_insights` for `stats`.
+5. Click **Generate token** and copy it. Meta shows it once. Treat it like a password.
 
-App Review is not needed to publish to your own account. Comment DMs may need it: see "Answer comments".
+Set your username as `IG_USERNAME` in `.github/workflows/publish.yml`. The script stops if the token belongs to another account.
 
 ### 3. Put this project on GitHub
 1. Create a new **public** repository and push these files to it.
@@ -28,10 +28,8 @@ The repository must be public because Instagram downloads the files itself. **An
 ### 4. Test
 **Actions > Publish posts and answer comments > Run workflow**, choose `check`. The log should show your username.
 
-### 5. Keep the token alive
-The token stops working after 60 days. Choose one:
-- **By hand:** generate a new token in the Meta app and replace `IG_TOKEN`.
-- **Automatic:** create a fine-grained GitHub token for this repository with **Secrets: read and write**, and save it as the secret `GH_PAT`. The token is then renewed on the 1st of each month.
+### 5. Replace the token when it expires
+Meta shows the expiry in the app's configuration preview. Before then, generate a new token and replace the `IG_TOKEN` secret.
 
 ## Add a post
 
