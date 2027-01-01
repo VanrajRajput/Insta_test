@@ -4,10 +4,10 @@
   "rules": [
     {
       "keywords": ["guide", "ગાઇડ"],
-      "posts": "all",
-      "dm": "Hi! Here is the guide: https://example.com/guide",
-      "reply": ["Sent! Check your DMs.", "Just sent it to you."],
-      "reply_if_dm_fails": "I could not DM you. The link is in my bio."
+      "posts": ["api-only-test"],
+      "dm": "Hi! This is a test of my comment automation. It works!",
+      "reply": ["Sent! Check your DMs."],
+      "reply_if_dm_fails": "Thanks for your comment!"
     }
   ]
 }
