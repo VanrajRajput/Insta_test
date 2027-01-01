@@ -2,5 +2,5 @@
   "type": "image",
   "caption": "No browser, just the API. Posted by my own code.\n\n#buildinpublic",
   "media": ["photo.jpg"],
-  "approved": false
+  "approved": true
 }
