@@ -1,0 +1,28 @@
+name: Refresh the Instagram token
+
+# Optional. Needs a second secret, GH_PAT (see README, step 5).
+on:
+  schedule:
+    - cron: "40 3 1 * *"   # 1st of every month
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get a new token and save it
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::GH_PAT is not set. Replace IG_TOKEN by hand before it is 60 days old."
+            exit 1
+          fi
+          python3 publish.py refresh > "$RUNNER_TEMP/token"
+          gh secret set IG_TOKEN --repo "$GITHUB_REPOSITORY" < "$RUNNER_TEMP/token"
+          rm -f "$RUNNER_TEMP/token"

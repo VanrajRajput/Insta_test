@@ -1,0 +1,13 @@
+{
+  "enabled": false,
+  "max_age_hours": 24,
+  "rules": [
+    {
+      "keywords": ["guide", "ગાઇડ"],
+      "posts": "all",
+      "dm": "Hi! Here is the guide: https://example.com/guide",
+      "reply": ["Sent! Check your DMs.", "Just sent it to you."],
+      "reply_if_dm_fails": "I could not DM you. The link is in my bio."
+    }
+  ]
+}
